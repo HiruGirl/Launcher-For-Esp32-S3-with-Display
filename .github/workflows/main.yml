@@ -53,7 +53,8 @@
       strategy:
         fail-fast: false
         matrix:
-          board:
+          board:      
+            - { env: "esp32s3-ili9341-xpt2046"    }
             - { env: "arduino-nesso-n1"           }
             - { env: "m5stack-atoms3r"            }
             - { env: "m5stack-cardputer"          }
@@ -63,7 +64,7 @@
             - { env: "m5stack-core2"              }
             - { env: "m5stack-core"               }
             - { env: "m5stack-core-4Mb"           }
-            - { env: "m5stack-corep4x"           }
+            - { env: "m5stack-corep4x"            }
             - { env: "m5stack-cores3"             }
             - { env: "m5stack-dinmeter"           }
             - { env: "m5stack-tab5"               }
@@ -73,7 +74,7 @@
             - { env: "m5stack-paper-diy"          }
             - { env: "m5stack-paper-mono"         }
             - { env: "m5stack-sticks3"            }
-            - { env: "m5stack-stopwatch"         }
+            - { env: "m5stack-stopwatch"          }
             - { env: "headless-esp32s3-4mb"       }
             - { env: "headless-esp32s3-8mb"       }
             - { env: "headless-esp32s3-16mb"      }
