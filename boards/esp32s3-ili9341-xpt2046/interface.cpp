@@ -3,6 +3,7 @@
 #include "hal/inputs/touch.h"
 #include "idf/launcher_platform.h"
 #include "powerSave.h"
+#include <Arduino.h>
 #include <interface.h>
 
 #define BTN_PIN 0
@@ -10,7 +11,6 @@
 
 static DeviceTouch touchCfg() {
     DeviceTouch cfg;
-    // Matches Bruce esp32s3-ili9341 landscape (rotation 1) orientation
     // rotation:        0      1      2      3
     const bool swapXY[4] = {true, false, true, false};
     const bool mirrorX[4] = {true, false, false, true};
@@ -24,7 +24,6 @@ static DeviceTouch touchCfg() {
 }
 
 void _setup_gpio() {
-    // Keep Touch CS and SD CS idle HIGH before display init
     pinMode(CYD28_TouchR_CS, OUTPUT);
     digitalWrite(CYD28_TouchR_CS, HIGH);
     pinMode(SDCARD_CS, OUTPUT);
@@ -33,14 +32,14 @@ void _setup_gpio() {
 }
 
 void _post_setup_gpio() {
-    // Backlight PWM
     hal_bright_attach(TFT_BL);
     hal_bright_set(TFT_BL, bright);
 
-    // Initialize XPT2046 on shared HSPI bus (xpt_shared_spi = true)
     if (!hal_touch_init(touchCfg(), 0, true)) {
+        Serial.println("[TOUCH] Touch IC not Started");
         launcherConsolePrintf("Touch IC not Started\n");
     } else {
+        Serial.println("[TOUCH] Touch IC Started OK");
         launcherConsolePrintf("Touch IC Started\n");
     }
 }
@@ -59,12 +58,14 @@ void InputHandler(void) {
     AnyKeyPress = false;
     EscPress = false;
 
-    static long tm = launcherMillis();
+    static unsigned long tm = 0;
     if (launcherMillis() - tm > 200 || LongPress) {
         LTouchPoint t;
         if (hal_touch_read(touchCfg(), t)) {
             tm = launcherMillis();
             if (!hal_touch_apply(t)) return;
+        } else {
+            touchPoint.pressed = false;
         }
     }
 
@@ -72,7 +73,7 @@ void InputHandler(void) {
         if (!wakeUpScreen()) AnyKeyPress = true;
         else return;
         SelPress = true;
-        long tmp = launcherMillis();
+        unsigned long tmp = launcherMillis();
         while ((launcherMillis() - tmp) < 200 && digitalRead(BTN_PIN) == BTN_ACT);
     }
 }
